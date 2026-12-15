@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DAIICHI | 다이치 공식 온라인 쇼핑몰</title>
+<meta name="description" content="Safety for Life, Comfort Every Day. 다이치 카시트·유모차·아기띠·아기침대 공식 자사몰.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hd" id="hd">
+  <div class="hd__in">
+    <a href="#/" class="brand" aria-label="DAIICHI 자사 홈페이지">
+      <img class="logo" src="assets/logo.png" alt="DAIICHI">
+      <span class="brand__sub">자사 홈페이지</span>
+    </a>
+
+    <nav class="gnb" id="gnb" aria-label="주요 메뉴">
+      <a href="#/list/all" data-menu="product">제품</a>
+      <a href="#/brand" data-menu="info">브랜드</a>
+      <a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener" data-menu="info">커뮤니티</a>
+      <a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener" data-menu="info">고객 지원</a>
+      <a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener" data-menu="info">정품인증</a>
+    </nav>
+
+    <div class="hd__tools">
+      <a class="ic" href="https://www.babyseatmall.net/?act=shop.cart_list" target="_blank" rel="noopener" aria-label="장바구니">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H9l-4 3.5V16H3z"/></svg><b>0</b>
+      </a>
+      <button class="ic" id="searchBtn" aria-label="검색">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="ic burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <!-- mega menus (desktop) -->
+  <div class="mega" id="mega" aria-hidden="true">
+    <div class="mega__panel" data-panel="product">
+      <ul class="mega__prod" id="megaProd"></ul>
+      <a class="mega__fit" href="#/home/fitter"><img src="assets/fig/fitfinder.jpg" alt=""><small>Fit Finder</small><b>성장가이드</b></a>
+    </div>
+    <div class="mega__panel" data-panel="info">
+      <div class="mega__cols">
+        <div><h5>브랜드</h5><a href="#/brand">브랜드 스토리</a><a href="#/brand">안심 수명 보증제</a><a href="#/brand">회사소개</a><a href="#/brand">수상 및 인증 이력</a></div>
+        <div><h5>커뮤니티</h5><a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">포토후기</a><a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">실사용 후기</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">다이치 소식</a><a href="https://www.babyseatmall.net/" target="_blank" rel="noopener">1분 카시트 상식 / 튜토리얼</a></div>
+        <div class="mega__two"><h5>고객지원</h5>
+          <div><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">공지사항</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">FAQ</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">메뉴얼 다운로드</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">무상교환·A/S 신청</a></div>
+          <div><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">1:1 문의</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">배송 안내</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">반품·교환·환불 안내</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">대리점·매장 찾기</a></div>
+        </div>
+        <div><h5>정품인증</h5><a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">정품등록</a><a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">안전인증서 확인</a></div>
+      </div>
+      <a class="mega__fit" href="#/home/fitter"><img src="assets/fig/fitfinder.jpg" alt=""><small>Fit Finder</small><b>성장가이드</b></a>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<!-- mobile drawer -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__in" id="drawerIn"></div>
+</aside>
+
+<!-- search -->
+<div class="search" id="search" hidden>
+  <div class="search__in">
+    <div class="search__box">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="제품명을 검색하세요" autocomplete="off">
+      <button id="searchClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="search__res" id="searchRes"></div>
+  </div>
+</div>
+
+<main id="view"></main>
+
+<footer class="ft">
+  <div class="ft__card">
+    <div class="ft__row">
+      <a href="#/" class="ft__logo" aria-label="DAIICHI 홈"><img class="logo logo--w" src="assets/logo.png" alt="DAIICHI"></a>
+      <nav class="ft__cols" aria-label="푸터 메뉴">
+        <div><h5>제품</h5><a href="#/list/carseat">카시트</a><a href="#/list/stroller">유모차</a><a href="#/list/carrier">아기띠</a><a href="#/list/bed">아기침대</a><a href="#/list/airpocket">에어포켓</a></div>
+        <div><h5>브랜드</h5><a href="#/brand">브랜드 스토리</a><a href="#/brand">안심 수명 보증제</a><a href="#/brand">회사소개</a><a href="#/brand">수상 및 인증 이력</a></div>
+        <div><h5>커뮤니티</h5><a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">포토후기</a><a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">실사용 후기</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">다이치 소식</a><a href="https://www.babyseatmall.net/" target="_blank" rel="noopener">카시트 상식 / 튜토리얼</a></div>
+        <div><h5>고객 지원</h5><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">공지사항</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">FAQ</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">메뉴얼 다운로드</a><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">1:1 문의</a></div>
+        <div><h5>정품인증</h5><a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">정품등록</a><a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">안전인증서 확인</a></div>
+      </nav>
+      <div class="ft__sns">
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </div>
+    <div class="ft__line">
+      <p class="ft__info">(주)다이치S&amp;B &nbsp;·&nbsp; 대표 이지훈 &nbsp;·&nbsp; 서울특별시 서초구 방배로 114, 다이치빌딩 5층 &nbsp;·&nbsp; 대표전화 031-942-4324</p>
+      <p class="ft__copy">© DAIICHI S&amp;B &nbsp;·&nbsp; <a href="https://www.babyseatmall.net/" target="_blank" rel="noopener">이용약관</a> &nbsp;·&nbsp; <a href="https://www.babyseatmall.net/" target="_blank" rel="noopener"><b>개인정보처리방침</b></a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="quick" id="quick">
+  <div class="quick__panel" id="quickPanel">
+    <a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">정품인증</a>
+    <a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">포토후기</a>
+    <a href="https://www.babyseatmall.net/?act=mypage.buy_info_list" target="_blank" rel="noopener">주문조회</a>
+    <a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">고객센터</a>
+  </div>
+  <a class="quick__a quick__a--g" href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener" aria-label="상담">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 13.5c1 1.5 2 2 3.5 2s2.5-.5 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>
+  </a>
+  <button class="quick__a quick__a--b" id="quickBtn">QUICK</button>
+  <button class="quick__a quick__a--w" id="toTop" aria-label="맨 위로">↑</button>
+</div>
+
+<script src="assets/products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
