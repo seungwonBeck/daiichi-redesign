@@ -2,9 +2,14 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const nb = t => esc(t).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, m => `<span class="nb">${m}</span>`);
   const won = n => n.toLocaleString('ko-KR') + '원';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SITE = 'https://www.babyseatmall.net/';
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smooth = () => calm() ? 'auto' : 'smooth';
+  const EASE = 'cubic-bezier(.22,.8,.24,1)';
+  const enter = (el, y = 8, ms = 320) => { if (el && !calm()) el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: EASE }); };
 
   const CATS = [
     { k: 'carseat', ko: '카시트', en: 'CARSEAT', img: '11695' },
@@ -75,32 +80,34 @@
   const openMega = k => {
     clearTimeout(closeT);
     $$('.mega__panel').forEach(p => p.classList.toggle('on', p.dataset.panel === k));
-    mega.classList.add('open'); scrim.classList.add('on'); setSolid();
+    mega.classList.add('open'); mega.setAttribute('aria-hidden', 'false'); scrim.classList.add('on'); setSolid();
     $$('#gnb a').forEach(a => a.classList.toggle('on', a.dataset.menu === k && ((k === 'product') || a === document.activeElement || a.matches(':hover'))));
   };
-  const closeMega = () => { closeT = setTimeout(() => { mega.classList.remove('open'); scrim.classList.remove('on'); $$('#gnb a').forEach(a => a.classList.remove('on')); setSolid(); }, 120); };
+  const hideMega = () => { clearTimeout(closeT); mega.classList.remove('open'); mega.setAttribute('aria-hidden', 'true'); scrim.classList.remove('on'); $$('#gnb a').forEach(a => a.classList.remove('on')); setSolid(); };
+  const closeMega = () => { clearTimeout(closeT); closeT = setTimeout(hideMega, 120); };
   $$('#gnb a').forEach(a => { a.addEventListener('mouseenter', () => openMega(a.dataset.menu)); a.addEventListener('focus', () => openMega(a.dataset.menu)); });
   hd.addEventListener('mouseleave', closeMega);
   mega.addEventListener('mouseenter', () => clearTimeout(closeT));
-  mega.addEventListener('click', e => { if (e.target.closest('a')) { mega.classList.remove('open'); scrim.classList.remove('on'); setSolid(); } });
+  mega.addEventListener('click', e => { if (e.target.closest('a')) hideMega(); });
+  hd.addEventListener('focusout', e => { if (e.relatedTarget && !hd.contains(e.relatedTarget)) closeMega(); });
   scrim.addEventListener('click', () => { closeMega(); toggleDrawer(false); });
 
   // drawer
   const drawer = $('#drawer'), burger = $('#burger');
   $('#drawerIn').innerHTML = `
-    <div class="dr-item open"><button type="button">제품</button><div class="dr-sub">${CATS.map(c => `<a href="#/list/${c.k}"><img src="assets/img/${c.img}.jpg" alt="">${c.ko}</a>`).join('')}</div></div>
+    <div class="dr-item open"><button type="button" aria-expanded="true">제품</button><div class="dr-sub">${CATS.map(c => `<a href="#/list/${c.k}"><img src="assets/img/${c.img}.jpg" alt="">${c.ko}</a>`).join('')}</div></div>
     <div class="dr-item"><a href="#/brand">브랜드</a></div>
     <div class="dr-item"><a href="https://www.babyseatmall.net/?act=info.page&seq=121" target="_blank" rel="noopener">커뮤니티</a></div>
     <div class="dr-item"><a href="https://www.babyseatmall.net/?act=board&bbs_code=notice" target="_blank" rel="noopener">고객 지원</a></div>
     <div class="dr-item"><a href="https://www.babyseatmall.net/?act=mypage.serial_apply_info" target="_blank" rel="noopener">정품인증</a></div>
     <div class="dr-item"><a href="#/home/fitter">성장가이드 <span class="en" style="font-size:13px;color:var(--ink2)">Fit Finder</span></a></div>`;
   $('#drawerIn').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (b) b.parentElement.classList.toggle('open');
+    const b = e.target.closest('button'); if (b) b.setAttribute('aria-expanded', b.parentElement.classList.toggle('open'));
     if (e.target.closest('a')) toggleDrawer(false);
   });
   function toggleDrawer(on) {
     on = on ?? !drawer.classList.contains('on');
-    drawer.classList.toggle('on', on); burger.setAttribute('aria-expanded', on);
+    drawer.classList.toggle('on', on); drawer.setAttribute('aria-hidden', !on); burger.setAttribute('aria-expanded', on);
     document.body.classList.toggle('menu', on); document.body.style.overflow = on ? 'hidden' : '';
     setSolid();
   }
@@ -108,12 +115,20 @@
 
   // search
   const sBox = $('#search'), sIn = $('#searchInput'), sRes = $('#searchRes');
-  const sOpen = () => { sBox.hidden = false; sIn.value = ''; sRes.innerHTML = ''; document.body.style.overflow = 'hidden'; setTimeout(() => sIn.focus(), 30); };
-  const sClose = () => { sBox.hidden = true; document.body.style.overflow = drawer.classList.contains('on') ? 'hidden' : ''; };
+  let sT;
+  const behind = on => [hd, $('#view'), $('.ft'), $('#quick'), drawer].forEach(el => { el.inert = on; });
+  const sOpen = () => { clearTimeout(sT); sBox.classList.remove('closing'); sBox.hidden = false; sIn.value = ''; sRes.innerHTML = ''; behind(true); document.body.style.overflow = 'hidden'; sIn.focus({ preventScroll: true }); };
+  const sClose = () => {
+    if (sBox.hidden || sBox.classList.contains('closing')) return;
+    behind(false); sBox.classList.add('closing'); $('#searchBtn').focus({ preventScroll: true });
+    document.body.style.overflow = drawer.classList.contains('on') ? 'hidden' : '';
+    sT = setTimeout(() => { sBox.hidden = true; sBox.classList.remove('closing'); }, calm() ? 0 : 160);
+  };
   $('#searchBtn').onclick = sOpen; $('#searchClose').onclick = sClose;
-  addEventListener('keydown', e => { if (e.key === 'Escape') { sClose(); toggleDrawer(false); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { sClose(); toggleDrawer(false); hideMega(); quick(false); } });
   sIn.addEventListener('input', () => {
     const q = sIn.value.trim().toLowerCase();
+    sRes.classList.toggle('fresh', !sRes.firstElementChild);
     if (!q) { sRes.innerHTML = ''; return; }
     const r = SERIES.filter(s => (s.title + CAT[s.cat].ko).toLowerCase().includes(q)).slice(0, 10);
     sRes.innerHTML = r.length ? r.map(s => `<a class="sr-i" href="${link(s)}"><img src="${s.rep.img2}" alt=""><div><b>${esc(s.title)}</b><span>${CAT[s.cat].ko}${s.min ? ' · ' + won(s.min.price) + '~' : ''}</span></div></a>`).join('') : '<p style="padding:18px;color:var(--ink2)">검색 결과가 없어요.</p>';
@@ -121,30 +136,52 @@
   sRes.addEventListener('click', e => { if (e.target.closest('a')) sClose(); });
 
   // quick
-  $('#quickBtn').onclick = () => $('#quickPanel').classList.toggle('on');
-  $('#toTop').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+  function quick(on) { const p = $('#quickPanel'); on = on ?? !p.classList.contains('on'); p.classList.toggle('on', on); $('#quickBtn').setAttribute('aria-expanded', on); }
+  $('#quickBtn').setAttribute('aria-expanded', false);
+  $('#quickBtn').onclick = () => quick();
+  addEventListener('click', e => { if (!e.target.closest('#quick')) quick(false); });
+  $('#toTop').onclick = () => scrollTo({ top: 0, behavior: smooth() });
 
   // ---------- shared components ----------
   const sCard = s => `<a class="pc${s.sold ? ' sold' : ''} rv" href="${link(s)}">
     <div class="pc__img"><img src="${s.rep.img2}" alt="${esc(s.title)}" loading="lazy"></div>
-    <b>${esc(s.title)}</b>
+    <b>${nb(s.title)}</b>
     ${s.n > 1 ? `<small class="en">${s.n} color</small>` : ''}
     ${s.isNew ? '<em class="en">new</em>' : ''}
   </a>`;
   const carousel = (track, prev, next, dotsEl) => {
     const step = () => track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width : track.clientWidth;
-    prev && (prev.onclick = () => track.scrollBy({ left: -step() * (track.clientWidth > 700 ? 3 : 1), behavior: 'smooth' }));
-    next && (next.onclick = () => track.scrollBy({ left: step() * (track.clientWidth > 700 ? 3 : 1), behavior: 'smooth' }));
-    if (dotsEl) {
-      const n = Math.max(1, Math.ceil(track.children.length / Math.max(1, Math.round(track.clientWidth / step()))));
-      dotsEl.innerHTML = Array.from({ length: n }, () => '<i></i>').join('');
-      const upd = () => { const i = Math.round(track.scrollLeft / Math.max(1, (track.scrollWidth - track.clientWidth)) * (n - 1)); [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === i)); };
-      track.addEventListener('scroll', upd, { passive: true }); upd();
-    }
+    prev && (prev.onclick = () => track.scrollBy({ left: -step() * (track.clientWidth > 700 ? 3 : 1), behavior: smooth() }));
+    next && (next.onclick = () => track.scrollBy({ left: step() * (track.clientWidth > 700 ? 3 : 1), behavior: smooth() }));
+    let n = 1;
+    const upd = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev && prev.classList.toggle('is-end', track.scrollLeft <= 24);
+      next && next.classList.toggle('is-end', track.scrollLeft >= max - 24);
+      if (dotsEl) dotsEl.style.setProperty('--i', Math.round(track.scrollLeft / Math.max(1, max) * (n - 1)));
+    };
+    const build = () => {
+      if (dotsEl) {
+        n = Math.max(1, Math.ceil(track.children.length / Math.max(1, Math.round(track.clientWidth / step()))));
+        dotsEl.innerHTML = '<i></i>'.repeat(n);
+      }
+      upd();
+    };
+    track.addEventListener('scroll', upd, { passive: true });
+    new ResizeObserver(build).observe(track);
+    build();
   };
   const reveal = () => {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1, rootMargin: '0px 0px -40px 0px' });
-    $$('.rv:not(.in)').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
+    const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+      const el = e.target;
+      io.unobserve(el);
+      el.style.setProperty('--d', Math.min(i, 3) * 60 + 'ms');
+      el.classList.add('in');
+      // once shown, drop the reveal transition so it never delays later interaction
+      const done = ev => { if (ev.target !== el || ev.propertyName !== 'transform') return; el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); el.removeEventListener('transitionend', done); };
+      el.addEventListener('transitionend', done);
+    }), { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+    $$('.rv:not(.in)').forEach(el => io.observe(el));
   };
 
   // ---------- views ----------
@@ -205,7 +242,7 @@
       <div class="wrap">
         <p class="label rv">All Products</p>
         <p class="sub rv">대한민국 No.1 브랜드, 다이치</p>
-        <div class="pills" id="hPills">${homeTabs.map(([k, v], i) => `<button data-k="${k}" class="${i ? '' : 'on'}">${v}</button>`).join('')}</div>
+        <div class="pills" id="hPills">${homeTabs.map(([k, v], i) => `<button data-k="${k}" class="${i ? '' : 'on'}" aria-pressed="${!i}">${v}</button>`).join('')}</div>
         <div class="pgrid" id="hGrid"></div>
       </div>
     </section>
@@ -224,7 +261,7 @@
       <div class="wrap">
         <p class="label rv" style="text-transform:none">DAIICHI News</p>
         <p class="sub rv">다이치의 최신 소식을 만나보세요.</p>
-        <div class="pills"><button class="on">포토후기</button></div>
+        <div class="pills" id="nPills"><button class="on">포토후기</button></div>
         <div class="news__w">
           <button class="arr arr--l" id="nwP" aria-label="이전" style="left:-18px;top:44%">${AL}</button>
           <div class="news__track" id="nwT">${[1, 2, 3, 4, 5, 6].map(i => `<a class="news__i" href="${SITE}?act=info.page&seq=121" target="_blank" rel="noopener"><img src="assets/site/rv${i}.jpg" alt="포토후기 ${i}" loading="lazy"></a>`).join('')}</div>
@@ -239,7 +276,7 @@
       const list = k === 'all' ? curated : SERIES.filter(s => s.cat === k && !s.sold).slice(0, 12);
       grid.innerHTML = list.map(sCard).join(''); reveal();
     };
-    $('#hPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#hPills button').forEach(x => x.classList.toggle('on', x === b)); fill(b.dataset.k); });
+    $('#hPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#hPills button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fill(b.dataset.k); });
     fill('all');
     // story pills: click to expand / collapse each photo
     const story = $('#story'), sbg = $('#storyBg');
@@ -247,7 +284,9 @@
       const wasOn = p.classList.contains('on');
       $$('.pill').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-expanded', false); });
       $$('.story h2 span').forEach(x => x.classList.remove('solo'));
-      if (wasOn) { story.classList.remove('full'); story.style.minHeight = ''; return; }
+      const h2 = story.querySelector('h2');
+      if (wasOn) { story.classList.remove('full'); story.style.minHeight = ''; enter(h2); return; }
+      const from = p.getBoundingClientRect(), box = story.getBoundingClientRect();
       if (!story.classList.contains('full')) story.style.minHeight = story.offsetHeight + 'px';
       p.classList.add('on'); p.setAttribute('aria-expanded', true);
       p.closest('span').classList.add('solo');
@@ -255,7 +294,15 @@
       sbg.style.backgroundImage = `url(${im.getAttribute('src')})`;
       sbg.style.backgroundPosition = p.classList.contains('pill--w') ? 'center 45%' : p.classList.contains('pill--seat') ? '25% 55%' : '55% 40%';
       story.classList.add('full');
+      // the photo opens out of the tapped pill
+      if (!calm()) sbg.animate([
+        { clipPath: `inset(${from.top - box.top}px ${box.right - from.right}px ${box.bottom - from.bottom}px ${from.left - box.left}px round 999px)` },
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
+      ], { duration: 700, easing: EASE });
+      enter(h2, 12, 600);
     }));
+    // small screens: the whole line is the touch target for its photo
+    $$('.story h2 > span').forEach(line => line.addEventListener('click', e => { if (!e.target.closest('.pill') && matchMedia('(max-width: 600px)').matches) line.querySelector('.pill').click(); }));
     smartFitter();
     carousel($('#colT'), $('#colP'), $('#colN'), $('#colD'));
     carousel($('#nwT'), $('#nwP'), $('#nwN'), $('#nwD'));
@@ -296,14 +343,30 @@
       if (pr.sort) l = [...l].sort(pr.sort); else l = [...l].sort((a, b) => b.dc - a.dc);
       l = l.slice(0, 3);
       Q.innerHTML = `<b>${AGES[age].t}</b> × <b>${pr.t}</b>`; S.textContent = '이런 카시트는 어때요?';
-      R.innerHTML = l.map((s, i) => `<a class="rc" href="${link(s)}"><span class="rc__t">${i === 0 ? 'Best match' : pr.tag}</span><img src="${s.rep.img2}" alt="${esc(s.title)}"><b>${esc(s.title)}</b><span>${won(s.min.price)}${s.items.length > 1 ? '~' : ''}</span></a>`).join('');
+      R.innerHTML = l.map((s, i) => `<a class="rc" href="${link(s)}"><span class="rc__t">${i === 0 ? 'Best match' : pr.tag}</span><img src="${s.rep.img2}" alt="${esc(s.title)}"><b>${nb(s.title)}</b><span>${won(s.min.price)}${s.items.length > 1 ? '~' : ''}</span></a>`).join('');
       A.hidden = false;
     };
+    // step change: old choices leave, then the next question comes in
+    let busy = false, pick = null, queued = null;
+    const go = (from, draw, keyboard) => {
+      const swap = () => {
+        draw(); enter(Q); enter(S); busy = false;
+        if (keyboard) { const t = C.querySelector('.chip') || R.querySelector('a'); t && t.focus({ preventScroll: true }); }
+        if (queued) { const q = queued; queued = null; q(); }
+      };
+      if (calm()) return swap();
+      busy = true;
+      const out = from.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 110, easing: 'ease-in', fill: 'forwards' });
+      out.finished.then(() => { out.cancel(); swap(); });
+    };
+    Q.setAttribute('aria-live', 'polite');
     C.addEventListener('click', e => {
       const b = e.target.closest('.chip'); if (!b) return;
-      if (age === null) { age = +b.dataset.i; step2(); } else result(+b.dataset.i);
+      pick = +b.dataset.i;               // while the old choices fade out, the latest tap wins
+      if (busy) return;
+      go(C, () => { const i = pick; if (age === null) { age = i; step2(); } else result(i); }, e.detail === 0);
     });
-    A.onclick = step1;
+    A.onclick = e => { const k = e.detail === 0; if (busy) queued = () => go(R, step1, k); else go(R, step1, k); };
     step1();
   }
 
@@ -334,7 +397,7 @@
         <a class="lt${s.sold ? ' sold' : ''}" href="${link(s)}">
           ${s.dc >= 30 && !s.sold ? `<span class="tag en">${s.dc}%</span>` : ''}
           <img src="${s.rep.img2}" alt="${esc(s.title)}" loading="lazy">
-          <div class="lt__o"><b>${esc(s.title)}</b>${s.n > 1 ? `<small class="en">${s.n} color</small>` : ''}${s.min ? `<small>${won(s.min.price)}${s.items.length > 1 ? '~' : ''}</small>` : ''}<u>제품군 비교하기</u></div>
+          <div class="lt__o"><b>${nb(s.title)}</b>${s.n > 1 ? `<small class="en">${s.n} color</small>` : ''}${s.min ? `<small>${won(s.min.price)}${s.items.length > 1 ? '~' : ''}</small>` : ''}<u>제품군 비교하기</u></div>
         </a>`).join('') || '<p style="grid-column:1/-1;text-align:center;padding:80px 0;color:var(--ink2)">등록된 제품이 없어요.</p>';
       $('#lPg').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="${i + 1 === st.page ? 'on' : ''}" data-p="${i + 1}">${i + 1}</button>`).join('') : '';
     };
@@ -345,7 +408,7 @@
     });
     $('#lSort').onchange = e => { st.sort = e.target.value; st.page = 1; run(); };
     $('#lSize').onchange = e => { st.size = +e.target.value; st.page = 1; run(); };
-    $('#lPg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.page = +b.dataset.p; run(); scrollTo({ top: 0, behavior: 'smooth' }); } });
+    $('#lPg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.page = +b.dataset.p; run(); scrollTo({ top: 0, behavior: smooth() }); } });
     run();
   }
 
@@ -465,11 +528,11 @@
     V.classList.remove('view'); void V.offsetWidth; V.classList.add('view');
     document.title = (route === 'list' ? (CAT[a]?.ko || '전체 제품') + ' | ' : route === 'brand' ? '브랜드 | ' : '') + 'DAIICHI 다이치 공식 온라인 쇼핑몰';
     const target = r === 'home' && a ? document.getElementById(a) : null;
-    if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 60);
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: smooth() }), 60);
     else scrollTo({ top: 0, behavior: 'instant' });
     setSolid(); reveal();
   }
-  function closeAll() { toggleDrawer(false); mega.classList.remove('open'); scrim.classList.remove('on'); $('#quickPanel').classList.remove('on'); }
+  function closeAll() { toggleDrawer(false); hideMega(); quick(false); }
   addEventListener('hashchange', render);
   render();
 })();
