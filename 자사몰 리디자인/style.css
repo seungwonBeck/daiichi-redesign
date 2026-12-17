@@ -198,9 +198,12 @@ input,select{font:inherit}
 
 /* collection carousel */
 .col{position:relative;margin-top:var(--head)}
-.col__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
-.col__track::-webkit-scrollbar{display:none}
-.col__i{flex:0 0 33.333%;scroll-snap-align:start;text-align:center;padding:0 20px}
+.col__track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 20px}
+.col .arr,.col .dots{display:none}
+.col__i{position:relative;text-align:center;min-width:0}
+/* Cover the printed badge with a live label in the header wordmark color. */
+.col__i img[src$="/11695.jpg"]{clip-path:polygon(25% 0,100% 0,100% 100%,0 100%,0 12.5%,25% 12.5%)}
+.col__i:has(img[src$="/11695.jpg"])::after{content:"NEW";position:absolute;top:0;left:0;background:#000;color:#fff;font:700 10px/1.2 var(--en);letter-spacing:.05em;padding:4px 7px;pointer-events:none}
 .col__i img{width:100%;max-width:300px;aspect-ratio:1;object-fit:contain;margin:0 auto;mix-blend-mode:multiply;transition:transform var(--t-slow) var(--ease)}
 @media (hover:hover){.col__i:hover img{transform:translateY(-8px) scale(1.04)}}
 .col__i:active img{transform:scale(.97);transition-duration:var(--t-fast)}
@@ -509,7 +512,7 @@ input,select{font:inherit}
 }
 @media (max-width:900px){
   .pgrid,.lgrid{grid-template-columns:repeat(3,1fr)}
-  .col__i{flex-basis:50%}
+  .col__track{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dt__top{grid-template-columns:1fr}
   .rel__t .pc{flex-basis:calc((100% - 12px)/2)}
   .rel .arr--l{left:-6px}.rel .arr--r{right:-6px}
@@ -528,7 +531,8 @@ input,select{font:inherit}
   .logo{width:104px}
   .hero__t{right:auto;left:24px;bottom:12%}
   .hero>img{object-position:72% 38%}
-  .col__i{flex-basis:78%;padding:0 8px}
+  .col__track{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+  .col__i span{font-size:12px;margin-top:8px}
   .arr{display:none}
   .pgrid,.lgrid{grid-template-columns:repeat(2,1fr)}
   .lgrid{gap:8px}
